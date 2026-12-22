@@ -1697,7 +1697,8 @@
           statusBadge.textContent = 'In Play';
         }
 
-        btnUndo.disabled = gameState.history.length === 0 || aiThinking;
+        const noHumanMoveToUndo = gameMode === 'ai' && humanSide === 'b' && gameState.history.length <= 1 && gameState.turn === 'b';
+        btnUndo.disabled = gameState.history.length === 0 || aiThinking || Boolean(pendingPromo) || noHumanMoveToUndo;
       }
 
       function renderBoard() {
@@ -1870,7 +1871,8 @@
       }
 
       function undoMove() {
-        if (aiThinking || gameState.history.length === 0) return;
+        if (aiThinking || pendingPromo || gameState.history.length === 0) return;
+        if (gameMode === 'ai' && humanSide === 'b' && gameState.history.length <= 1 && gameState.turn === 'b') return;
 
         let steps = gameMode === 'ai' ? 2 : 1;
         if (gameMode === 'ai' && gameState.turn !== humanSide) {
@@ -1898,6 +1900,10 @@
         selectedSquare = null;
         legalMovesForSelected = [];
         renderBoard();
+
+        if (!getGameStatus(gameState).over && isAITurn()) {
+          triggerAIMove();
+        }
       }
 
       function startNewGame() {
